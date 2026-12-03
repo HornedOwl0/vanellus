@@ -6,7 +6,7 @@ PORT := /dev/ttyACM0
 PORT_WINDOWS := COM5
 PORT_FLASH_WINDOWS := COM6
 
-CFLAGS = -std=gnu23 -mmcu=$(MMCU) -Wall -Oz -DF_CPU=$(FREQ)
+CFLAGS = -std=gnu23 -mmcu=$(MMCU) -Wall -Oz -DF_CPU=$(FREQ) -save-temps=obj
 CC = avr-gcc
 
 LIB := hibiscus.o hyacinthus.o hydrangea.o hedera.o helianthus.o
@@ -17,7 +17,7 @@ LIBOBJ := $(patsubst %.o,./obj/%.o,$(LIB))
 
 INCL := $(patsubst %,-I%,$(wildcard ./lib/*/) $(wildcard ./src/*/))
 
-.PHONY: clean all flash
+.PHONY: clean all flash flashw cleanw
 
 .SILENT:
 

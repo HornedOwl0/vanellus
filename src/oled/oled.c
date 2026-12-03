@@ -14,8 +14,8 @@
 void OLED_refresh(void){
   if ( !TWI_available() ){ return; }
 
-  if ( !TWI_writebuf(OLED_ADDR, (uint8_t[]){0x40}, 1, TWI_START, TWI_NOSTOP) ){ // noerr
-    while ( !TWI_available() ){}
+  if ( !TWI_start(OLED_ADDR, TW_WRITE) ){ // noerr
+    TWI_write(0x40);
     TWI_writebuf(OLED_ADDR, framebuf_ptr(), framebuf_size(), TWI_NOSTART, TWI_STOP);
   }
   return;

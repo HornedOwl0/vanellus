@@ -210,8 +210,11 @@ void IMU_task(void){
 }
 
 void PID_task(void){
-  if ( (IMU.ax < FREE_FALL_THRESHOLD) && (IMU.ay < FREE_FALL_THRESHOLD) && (IMU.az < FREE_FALL_THRESHOLD) )
-    return;
+  uint8_t dir = FWD;
+
+  if ( (IMU.ax < FREE_FALL_THRESHOLD) && (IMU.ay < FREE_FALL_THRESHOLD) && (IMU.az < FREE_FALL_THRESHOLD) ){
+    dir = STP; goto exit;
+  }
 
   static char buf[56] = {0};
   char temp_buf[8] = {0};
@@ -249,6 +252,21 @@ void PID_task(void){
 
   dtostrf(pid_out, 0, 2, temp_buf);
   strcat(buf, temp_buf);
+  strcat(buf, (const __memx char*)" - DIST: ");
+  
+  while( !TWI_available() ){}
+  uint16_t distance = LIDAR_get();
+  utoa(distance, temp_buf, 10);
+  strcat(buf, temp_buf);
+
+  strcat(buf, (const __memx char*)" - ROLL:");
+  dtostrf(accRoll, 0, 2, temp_buf);
+  strcat(buf, temp_buf);
+
+  strcat(buf, (const __memx char*)" - PITCH:");
+  dtostrf(accPitch, 0, 2, temp_buf);
+  strcat(buf, temp_buf);
+    
   strcat(buf, (const __memx char*)"\r\n");
   ACM_puts(buf);
 
@@ -261,15 +279,15 @@ void PID_task(void){
   TC4_WRITE(OCR4A, ABS(lspd));
   TC4_WRITE(OCR4B, ABS(rspd));
   
-  int16_t distance = LIDAR_get();
-  if (distance > 0 && distance < 50)
-    SPI_write(STP);
+  if (distance < 120)
+    dir = STP;
   else if ( lspd < MOTOR_SPD_DEAD )
-    SPI_write(LEFT_REV);
+    dir = LEFT_REV;
   else if ( rspd < MOTOR_SPD_DEAD )
-    SPI_write(RIGHT_REV);
-  else
-    SPI_write(FWD);
+    dir = RIGHT_REV;
+
+  exit:
+  SPI_write(dir);
 
   return;
 }
